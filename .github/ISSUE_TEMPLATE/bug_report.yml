@@ -1,0 +1,54 @@
+name: Bug Report
+description: Report an issue with cloud authentication, virtual drive mounting, caching, or transfers
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security Note:** Never include OAuth `client_secret`, refresh tokens, `rclone.conf`, or passwords in bug reports.
+  - type: input
+    id: version
+    attributes:
+      label: LocalDrive Version
+      placeholder: e.g. v1.0.5
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows Version
+      placeholder: e.g. Windows 11 24H2 (x64)
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Cloud Storage Provider
+      options:
+        - Google Drive
+        - Microsoft OneDrive (Personal)
+        - Microsoft OneDrive (Business)
+        - Dropbox
+        - Box
+        - S3 / Cloudflare R2 / Backblaze B2
+        - WebDAV / Nextcloud / FTP / SFTP
+        - Other / Not Provider-Specific
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open LocalDrive and navigate to...
+        2. Click...
+        3. Observe error...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true

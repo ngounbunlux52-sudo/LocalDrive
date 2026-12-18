@@ -1,0 +1,229 @@
+<UserControl x:Class="LocalDrive.App.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="28,24">
+        <StackPanel>
+            <!-- Top Header -->
+            <Grid Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,12,0">
+                    <TextBlock Text="Dashboard" FontSize="24" FontWeight="Bold" Foreground="{StaticResource PrimaryTextBrush}" />
+                    <TextBlock Text="Live overview of virtual cloud drives, on-demand streaming telemetry, and storage capacity."
+                               Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+                <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <Button Content="Refresh Quotas" Command="{Binding RefreshCloudQuotasCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6" />
+                    <Button Content="Mount All" Command="{Binding MountAllCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6" />
+                    <Button Content="Unmount All" Command="{Binding UnmountAllCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6" />
+                    <Button Content="+ Add Cloud Account" Command="{Binding OpenAddAccountCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6" />
+                    <Button Content="Sign In with Google Drive" Command="{Binding QuickSignInGoogleCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,6" />
+                </WrapPanel>
+            </Grid>
+
+            <!-- Low Physical Disk Space Warning Banner -->
+            <Border Background="{StaticResource WarningBgBrush}"
+                    BorderBrush="{StaticResource WarningBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="14,10"
+                    Margin="0,0,0,16"
+                    Visibility="{Binding HasLowDiskSpaceAlert, Converter={StaticResource BoolToVis}}">
+                <StackPanel Orientation="Horizontal">
+                    <Path Data="{StaticResource IconWarning}" Fill="{StaticResource WarningBrush}" Width="18" Height="18" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding LowDiskSpaceAlertText}" Foreground="{StaticResource WarningBrush}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+            <!-- Cloud Storage Quota Hero Card (Strictly separated from Physical SSD) -->
+            <Border Style="{StaticResource WarmCardBorderStyle}" Margin="0,0,0,18">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="CLOUD STORAGE CAPACITY (REMOTE CLOUD QUOTA)" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource PrimaryOrangeBrush}" />
+                            <TextBlock Text="{Binding QuotaFootnote}" FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Background="{StaticResource MainBgBrush}" BorderBrush="{StaticResource OrangeBorderTintBrush}" BorderThickness="1" CornerRadius="14" Padding="12,5" VerticalAlignment="Top">
+                            <TextBlock Text="{Binding CloudConnectionHeadline}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource PrimaryOrangeBrush}" />
+                        </Border>
+                    </Grid>
+
+                    <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Total Cloud Capacity" Foreground="{StaticResource SecondaryTextBrush}" FontSize="12.5" />
+                            <TextBlock Text="{Binding TotalCloudStorage}" FontSize="22" FontWeight="Bold" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Used Cloud Storage" Foreground="{StaticResource SecondaryTextBrush}" FontSize="12.5" />
+                            <TextBlock Text="{Binding UsedCloudStorage}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource PrimaryOrangeBrush}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Remaining Cloud Storage" Foreground="{StaticResource SecondaryTextBrush}" FontSize="12.5" />
+                            <TextBlock Text="{Binding RemainingCloudStorage}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </UniformGrid>
+
+                    <ProgressBar Grid.Row="2" Value="{Binding CloudUsagePercent, Mode=OneWay}" Maximum="100" Height="9" Background="#FED7AA" />
+                </Grid>
+            </Border>
+
+            <!-- 4 Live Telemetry KPI Cards -->
+            <UniformGrid Columns="4" Margin="0,0,0,18">
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,10,0">
+                    <StackPanel>
+                        <TextBlock Text="Connected Accounts" Foreground="{StaticResource SecondaryTextBrush}" FontSize="12.5" />
+                        <TextBlock Text="{Binding ConnectedAccountsCount}" FontSize="26" FontWeight="Bold" Margin="0,6,0,2" />
+                        <TextBlock Text="Encrypted OAuth Vault" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorderStyle}" Margin="4,0,6,0">
+                    <StackPanel>
+                        <TextBlock Text="Mounted Virtual Drives" Foreground="{StaticResource SecondaryTextBrush}" FontSize="12.5" />
+                        <TextBlock Text="{Binding MountedDrivesCount}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource PrimaryOrangeBrush}" Margin="0,6,0,2" />
+                        <TextBlock Text="Active in File Explorer" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorderStyle}" Margin="6,0,4,0">
+                    <StackPanel>
+                        <TextBlock Text="Live Cloud Throughput" Foreground="{StaticResource SecondaryTextBrush}" FontSize="12.5" />
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,4">
+                            <TextBlock Text="↑ " Foreground="{StaticResource PrimaryOrangeBrush}" FontWeight="Bold" FontSize="15" />
+                            <TextBlock Text="{Binding UploadSpeedText}" FontWeight="Bold" FontSize="15" Margin="0,0,12,0" />
+                            <TextBlock Text="↓ " Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" FontSize="15" />
+                            <TextBlock Text="{Binding DownloadSpeedText}" FontWeight="Bold" FontSize="15" />
+                        </StackPanel>
+                        <TextBlock Text="Real-time Rclone stats" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorderStyle}" Margin="10,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Local VFS Cache Footprint" Foreground="{StaticResource SecondaryTextBrush}" FontSize="12.5" />
+                        <TextBlock Text="{Binding LocalCacheUsageText}" FontSize="24" FontWeight="Bold" Margin="0,6,0,2" />
+                        <TextBlock Text="{Binding PhysicalDiskFreeText}" FontSize="11.5" Foreground="{StaticResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Bottom Two-Column Split: Active Drives & Transfers | Recent Activity -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.15*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <!-- Virtual Drives Status Card -->
+                    <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="Virtual Drive Status" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
+                            <Border Background="{StaticResource SubtleSurfaceBrush}" BorderBrush="{StaticResource BorderBrushStandard}" BorderThickness="1" CornerRadius="8" Padding="14,12"
+                                    Visibility="{Binding HasNoActiveDrives, Converter={StaticResource BoolToVis}}">
+                                <StackPanel>
+                                    <TextBlock Text="No virtual drives are currently mounted. Sign in with your Google Drive account to mount it straight into Windows File Explorer."
+                                               FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                                    <WrapPanel>
+                                        <Button Content="Sign In with Google Drive" Command="{Binding QuickSignInGoogleCommand}" Style="{StaticResource PrimaryButtonStyle}" Padding="14,7" Margin="0,0,8,0" />
+                                        <Button Content="Other Providers..." Command="{Binding OpenAddAccountCommand}" Style="{StaticResource SecondaryButtonStyle}" Padding="14,7" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding ActiveDrives}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{StaticResource SubtleSurfaceBrush}" BorderBrush="{StaticResource BorderBrushStandard}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Background="{StaticResource SecondaryBgBrush}" BorderBrush="{StaticResource OrangeBorderTintBrush}" BorderThickness="1" CornerRadius="6" Padding="10,5" Margin="0,0,12,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding DriveLetter, StringFormat={}{0}:}" FontWeight="Bold" Foreground="{StaticResource PrimaryOrangeBrush}" FontSize="14" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding AccountDisplayName}" FontWeight="SemiBold" />
+                                                    <TextBlock FontSize="12" Foreground="{StaticResource SecondaryTextBrush}">
+                                                        <Run Text="{Binding VolumeName}" />
+                                                        <Run Text=" • Pending uploads: " />
+                                                        <Run Text="{Binding TotalPendingUploads, Mode=OneWay}" />
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2" Text="{Binding Status}" FontWeight="SemiBold" Foreground="{StaticResource PrimaryOrangeBrush}" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Active Transfers Card -->
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Active Transfers" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
+                            <Border Background="{StaticResource SubtleSurfaceBrush}" BorderBrush="{StaticResource BorderBrushStandard}" BorderThickness="1" CornerRadius="8" Padding="14,12"
+                                    Visibility="{Binding HasNoActiveTransfers, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="No uploads or downloads are currently in progress."
+                                           FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding ActiveTransfers}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{StaticResource BorderBrushStandard}" BorderThickness="0,0,0,1" Padding="0,8">
+                                            <StackPanel>
+                                                <Grid>
+                                                    <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding SpeedFormatted}" HorizontalAlignment="Right" Foreground="{StaticResource SecondaryTextBrush}" FontSize="12" />
+                                                </Grid>
+                                                <ProgressBar Value="{Binding ProgressPercent, Mode=OneWay}" Maximum="100" Height="6" Margin="0,6,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Recent Activity Card -->
+                <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Recent Activity" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <Border Background="{StaticResource SubtleSurfaceBrush}" BorderBrush="{StaticResource BorderBrushStandard}" BorderThickness="1" CornerRadius="8" Padding="14,12"
+                                Visibility="{Binding HasNoRecentActivities, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="No activity recorded yet. Mounts, transfers, backups, and security events will appear here."
+                                       FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding RecentActivities}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource BorderBrushStandard}" BorderThickness="0,0,0,1" Padding="0,8">
+                                        <StackPanel>
+                                            <Grid>
+                                                <TextBlock Text="{Binding Category}" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource PrimaryOrangeBrush}" />
+                                                <TextBlock Text="{Binding LocalTimestampFormatted}" HorizontalAlignment="Right" FontSize="11.5" Foreground="{StaticResource SecondaryTextBrush}" />
+                                            </Grid>
+                                            <TextBlock Text="{Binding Summary}" FontSize="12.5" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

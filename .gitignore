@@ -1,0 +1,40 @@
+# Local toolchain & build outputs
+.tools/
+bin/
+obj/
+artifacts/
+publish/
+dist/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+
+# Test results & temporary data
+TestResults/
+coverage/
+*.trx
+*.coverage
+
+# Secrets, OAuth client files & local runtime configs (never commit credentials)
+*.conf
+*.secret
+*.dpapi
+*.key
+.env
+.env.*
+client_secret*.json
+*credentials*.json
+
+# Local scratch / internal audit notes
+PROJECT_AUDIT.md
+TASKS.md
+BUG_FIXES.md
+BUILD_REPORT.md
+KNOWN_ISSUES.md
+TEST_REPORT.md

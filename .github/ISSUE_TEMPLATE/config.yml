@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability Report
+    url: https://github.com/ngounbunlux52-sudo/LocalDrive/security/advisories/new
+    about: Please report security issues privately via GitHub Security Advisories rather than opening a public issue.
+  - name: Troubleshooting Guide
+    url: https://github.com/ngounbunlux52-sudo/LocalDrive/blob/main/docs/TROUBLESHOOTING.md
+    about: Check common solutions for Google OAuth (403 org_internal / access_denied), WinFsp, and virtual drive mounts.

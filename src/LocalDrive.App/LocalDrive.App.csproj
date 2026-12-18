@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>LocalDrive.App</RootNamespace>
+    <AssemblyName>LocalDrive</AssemblyName>
+    <ApplicationIcon>Assets\LocalDrive.ico</ApplicationIcon>
+    <StartupObject>LocalDrive.App.App</StartupObject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LocalDrive.Core\LocalDrive.Core.csproj" />
+    <ProjectReference Include="..\LocalDrive.Infrastructure\LocalDrive.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\LocalDrive.ico" />
+    <Resource Include="Assets\LocalDrive.png" />
+  </ItemGroup>
+</Project>

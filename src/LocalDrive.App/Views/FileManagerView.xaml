@@ -1,0 +1,177 @@
+<UserControl x:Class="LocalDrive.App.Views.FileManagerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             AllowDrop="True"
+             DragOver="FileManagerView_OnDragOver"
+             Drop="FileManagerView_OnDrop">
+    <Grid Margin="28,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Cloud File Manager" FontSize="24" FontWeight="Bold" />
+                <TextBlock Text="Browse cloud folders on demand, drag-and-drop uploads, keep chosen files offline, or perform verified cross-account transfers."
+                           Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0" />
+            </StackPanel>
+            <Button Grid.Column="1"
+                    Content="Open Mounted Drive in File Explorer"
+                    Command="{Binding OpenMountedExplorerCommand}"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- Account Selector, Path Bar & Search -->
+        <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="14,12" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="210" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <ComboBox Grid.Column="0"
+                          ItemsSource="{Binding Accounts}"
+                          SelectedItem="{Binding SelectedAccount}"
+                          DisplayMemberPath="DisplayName" />
+
+                <Button Grid.Column="2" Content="↑ Up" Command="{Binding NavigateUpCommand}" Style="{StaticResource SecondaryButtonStyle}" />
+
+                <Border Grid.Column="4" Background="{StaticResource SubtleSurfaceBrush}" BorderBrush="{StaticResource BorderBrushStandard}" BorderThickness="1" CornerRadius="8" Padding="12,7">
+                    <TextBlock Text="{Binding CurrentPathDisplay}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </Border>
+
+                <TextBox Grid.Column="6" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" ToolTip="Search files recursively">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Return" Command="{Binding SearchCommand}" />
+                    </TextBox.InputBindings>
+                </TextBox>
+
+                <Button Grid.Column="8" Content="Search" Command="{Binding SearchCommand}" Style="{StaticResource SecondaryButtonStyle}" />
+            </Grid>
+        </Border>
+
+        <!-- Action Toolbar -->
+        <WrapPanel Grid.Row="2" Margin="0,0,0,12">
+            <Button Content="Refresh" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6" />
+            <Button Content="+ New Folder" Command="{Binding NewFolderCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6" />
+            <Button Content="Upload Files" Command="{Binding UploadFilesDialogCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,6" />
+            <Button Content="Download" Command="{Binding DownloadSelectedCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6" />
+            <Button Content="Open" Command="{Binding OpenOrEnterItemCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6" />
+            <Button Content="Rename" Command="{Binding RenameSelectedCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6" />
+            <Button Content="Keep Offline (Pin)" Command="{Binding PinOfflineCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6" />
+            <Button Content="Properties" Command="{Binding ShowPropertiesCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6" />
+            <Button Content="Delete" Command="{Binding DeleteSelectedCommand}" Style="{StaticResource DangerButtonStyle}" Margin="0,0,0,6" />
+        </WrapPanel>
+
+        <!-- Cloud File List (Supports Drag-and-Drop & Double-Click) -->
+        <Border Grid.Row="3" Style="{StaticResource CardBorderStyle}" Padding="0" ClipToBounds="True">
+            <Grid>
+                <DataGrid ItemsSource="{Binding Items}"
+                          SelectedItem="{Binding SelectedItem}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="{StaticResource BorderBrushStandard}"
+                          Background="{StaticResource MainBgBrush}"
+                          RowBackground="{StaticResource MainBgBrush}"
+                          AlternatingRowBackground="#FAFAFA"
+                          BorderThickness="0"
+                          RowHeight="38"
+                          FontFamily="{StaticResource AppFontFamily}"
+                          FontSize="13"
+                          MouseDoubleClick="FilesGrid_OnMouseDoubleClick">
+                    <DataGrid.InputBindings>
+                        <KeyBinding Key="Return" Command="{Binding OpenOrEnterItemCommand}" />
+                    </DataGrid.InputBindings>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="Type" Width="62">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Grid HorizontalAlignment="Center">
+                                        <Path Data="{StaticResource IconFolder}" Fill="{StaticResource PrimaryOrangeBrush}" Width="17" Height="17" Stretch="Uniform"
+                                              Visibility="{Binding IsDirectory, Converter={StaticResource BoolToVis}}" />
+                                        <Path Data="{StaticResource IconFile}" Fill="{StaticResource SecondaryTextBrush}" Width="16" Height="16" Stretch="Uniform"
+                                              Visibility="{Binding IsDirectory, Converter={StaticResource InvBoolToVis}}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="2.5*" FontWeight="SemiBold" />
+                        <DataGridTextColumn Header="Size" Binding="{Binding SizeFormatted}" Width="115" />
+                        <DataGridTextColumn Header="Modified" Binding="{Binding ModifiedLocalFormatted}" Width="155" />
+                        <DataGridTemplateColumn Header="Mode" Width="130">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Background="{StaticResource SuccessBgBrush}" CornerRadius="5" Padding="7,2"
+                                                Visibility="{Binding IsPinnedOffline, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="Pinned Offline" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource SuccessBrush}" />
+                                        </Border>
+                                        <TextBlock Text="Streamed" FontSize="11.5" Foreground="{StaticResource SecondaryTextBrush}"
+                                                   Visibility="{Binding IsPinnedOffline, Converter={StaticResource InvBoolToVis}}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- Empty Folder / No Account Notice -->
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="420" IsHitTestVisible="False"
+                            Visibility="{Binding HasNoItems, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="No Files Displayed" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Text="Select a connected cloud account above, or drag and drop local files here to upload." FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0" />
+                </StackPanel>
+
+                <!-- Loading Progress Bar at Top of Grid -->
+                <ProgressBar IsIndeterminate="True" Height="4" VerticalAlignment="Top"
+                             Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}" />
+            </Grid>
+        </Border>
+
+        <!-- Cross-Account Verified Copy / Move Bar -->
+        <Border Grid.Row="4" Style="{StaticResource WarmCardBorderStyle}" Padding="14,10" Margin="0,12,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="210" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Cross-Account Transfer:" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="2" ItemsSource="{Binding Accounts}" SelectedItem="{Binding TargetTransferAccount}" DisplayMemberPath="DisplayName" />
+                <TextBox Grid.Column="4" Text="{Binding TargetTransferFolder, UpdateSourceTrigger=PropertyChanged}" ToolTip="Destination folder path (leave blank for root)" />
+                <Button Grid.Column="6" Content="Copy to Account" Command="{Binding CopyToOtherAccountCommand}" Style="{StaticResource SecondaryButtonStyle}" />
+                <Button Grid.Column="8" Content="Verified Move" Command="{Binding VerifiedMoveToOtherAccountCommand}" Style="{StaticResource PrimaryButtonStyle}" />
+            </Grid>
+        </Border>
+
+        <!-- Status Footer -->
+        <TextBlock Grid.Row="5" Text="{Binding StatusText}" FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" />
+    </Grid>
+</UserControl>

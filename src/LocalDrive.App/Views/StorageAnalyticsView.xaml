@@ -1,0 +1,146 @@
+<UserControl x:Class="LocalDrive.App.Views.StorageAnalyticsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="28,24">
+        <StackPanel>
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Storage Analytics" FontSize="24" FontWeight="Bold" />
+                    <TextBlock Text="Clear breakdown comparing remote Cloud Storage Quotas against local Physical SSD/HDD Disks."
+                               Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Refresh All Quotas" Command="{Binding RefreshQuotasCommand}" Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" />
+            </Grid>
+
+            <!-- Aggregated Deduplicated Cloud Pool -->
+            <Border Style="{StaticResource WarmCardBorderStyle}" Margin="0,0,0,18">
+                <StackPanel>
+                    <TextBlock Text="DEDUPLICATED CLOUD STORAGE SUMMARY" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource PrimaryOrangeBrush}" />
+                    <TextBlock Text="{Binding DeduplicationNote}" FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,3,0,12" />
+                    <UniformGrid Columns="3" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="Total Cloud Quota" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" />
+                            <TextBlock Text="{Binding DeduplicatedTotalText}" FontSize="21" FontWeight="Bold" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Used Cloud Storage" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" />
+                            <TextBlock Text="{Binding DeduplicatedUsedText}" FontSize="21" FontWeight="Bold" Foreground="{StaticResource PrimaryOrangeBrush}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Remaining Cloud Storage" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" />
+                            <TextBlock Text="{Binding DeduplicatedRemainingText}" FontSize="21" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" />
+                        </StackPanel>
+                    </UniformGrid>
+                    <ProgressBar Value="{Binding DeduplicatedUsagePercent, Mode=OneWay}" Maximum="100" Height="8" Background="#FED7AA" />
+                </StackPanel>
+            </Border>
+
+            <!-- Side by Side: Cloud Account Capacities vs Local Physical Disks -->
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Remote Cloud Accounts" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12" />
+                        <Border Background="{StaticResource SubtleSurfaceBrush}" BorderBrush="{StaticResource BorderBrushStandard}" BorderThickness="1" CornerRadius="8" Padding="14,12"
+                                Visibility="{Binding HasNoAccounts, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="No cloud accounts connected. Add a cloud account to inspect live cloud storage capacity."
+                                       FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding AccountQuotas}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource SubtleSurfaceBrush}" BorderBrush="{StaticResource BorderBrushStandard}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                                        <StackPanel>
+                                            <Grid>
+                                                <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" />
+                                                <TextBlock Text="{Binding ProviderDisplayName}" HorizontalAlignment="Right" FontSize="12" Foreground="{StaticResource PrimaryOrangeBrush}" FontWeight="SemiBold" />
+                                            </Grid>
+                                            <TextBlock FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,6">
+                                                <Run Text="Used: " /><Run Text="{Binding Quota.UsedFormatted, Mode=OneWay, FallbackValue=Unavailable}" FontWeight="SemiBold" />
+                                                <Run Text=" / Total: " /><Run Text="{Binding Quota.TotalFormatted, Mode=OneWay, FallbackValue=Unavailable}" FontWeight="SemiBold" />
+                                                <Run Text=" (Free: " /><Run Text="{Binding Quota.FreeFormatted, Mode=OneWay, FallbackValue=Unavailable}" /><Run Text=")" />
+                                            </TextBlock>
+                                            <ProgressBar Value="{Binding Quota.UsagePercent, Mode=OneWay, FallbackValue=0}" Maximum="100" Height="7" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Local Physical SSD / HDD Volumes" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12" />
+                        <ItemsControl ItemsSource="{Binding PhysicalDisks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource SubtleSurfaceBrush}" BorderBrush="{StaticResource BorderBrushStandard}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding DisplaySummary}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,3,0,6">
+                                                <Run Text="Filesystem: " /><Run Text="{Binding DriveFormat, Mode=OneWay}" />
+                                                <Run Text="  •  Physical Capacity Used: " /><Run Text="{Binding UsedPercent, Mode=OneWay, StringFormat={}{0:0.#}%}" />
+                                            </TextBlock>
+                                            <ProgressBar Value="{Binding UsedPercent, Mode=OneWay}" Maximum="100" Height="7" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Top Cloud Folder Size Breakdown -->
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Cloud Top-Level Folder Usage Analyzer" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="Computes remote folder sizes via Rclone metadata without downloading file contents." FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding AccountQuotas}" SelectedItem="{Binding SelectedAnalysisAccount}" DisplayMemberPath="DisplayName" VerticalAlignment="Center" />
+                        <Button Grid.Column="3" Content="Analyze Folders" Command="{Binding AnalyzeTopFoldersCommand}" Style="{StaticResource SecondaryButtonStyle}" VerticalAlignment="Center" />
+                    </Grid>
+                    <ProgressBar IsIndeterminate="True" Height="4" Margin="0,0,0,8" Visibility="{Binding IsAnalyzingFolders, Converter={StaticResource BoolToVis}}" />
+                    <Border Background="{StaticResource SubtleSurfaceBrush}" BorderBrush="{StaticResource BorderBrushStandard}" BorderThickness="1" CornerRadius="8" Padding="14,12"
+                            Visibility="{Binding HasNoTopFolders, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Select a connected cloud account above and click 'Analyze Folders' to inspect top-level cloud folder sizes."
+                                   FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding TopCloudFolders}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{StaticResource BorderBrushStandard}" BorderThickness="0,0,0,1" Padding="0,8">
+                                    <Grid>
+                                        <TextBlock Text="{Binding FolderName}" FontWeight="SemiBold" />
+                                        <TextBlock HorizontalAlignment="Right" Foreground="{StaticResource SecondaryTextBrush}">
+                                            <Run Text="{Binding FileCount, Mode=OneWay}" /><Run Text=" file(s)  •  " />
+                                            <Run Text="{Binding SizeFormatted, Mode=OneWay}" FontWeight="Bold" Foreground="{StaticResource PrimaryOrangeBrush}" />
+                                        </TextBlock>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

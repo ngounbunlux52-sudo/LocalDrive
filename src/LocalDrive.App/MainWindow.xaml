@@ -1,0 +1,285 @@
+<Window x:Class="LocalDrive.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:LocalDrive.App.ViewModels"
+        xmlns:views="clr-namespace:LocalDrive.App.Views"
+        Title="LocalDrive — Cloud Storage Virtual Drive"
+        Icon="/Assets/LocalDrive.ico"
+        Width="1260"
+        Height="820"
+        MinWidth="980"
+        MinHeight="660"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource MainBgBrush}"
+        FontFamily="{StaticResource AppFontFamily}">
+
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+            <views:DashboardView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CloudDrivesViewModel}">
+            <views:CloudDrivesView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AddAccountViewModel}">
+            <views:AddAccountView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:FileManagerViewModel}">
+            <views:FileManagerView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TransferManagerViewModel}">
+            <views:TransferManagerView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:BackupRestoreViewModel}">
+            <views:BackupRestoreView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:StorageAnalyticsViewModel}">
+            <views:StorageAnalyticsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CacheManagementViewModel}">
+            <views:CacheManagementView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ActivityLogsViewModel}">
+            <views:ActivityLogsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+            <views:SettingsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AboutUpdatesViewModel}">
+            <views:AboutUpdatesView />
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <!-- Primary Desktop Shell: Left Sidebar + Right Main Content -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="248" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Sidebar Navigation -->
+            <Border Grid.Column="0"
+                    Background="{StaticResource MainBgBrush}"
+                    BorderBrush="{StaticResource BorderBrushStandard}"
+                    BorderThickness="0,0,1,0">
+                <Grid Margin="14,18,14,14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- App Brand Header -->
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="6,0,6,20">
+                        <Image Source="/Assets/LocalDrive.png" Width="36" Height="36" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="LocalDrive" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryTextBrush}" />
+                            <TextBlock Text="Cloud Virtual Disk" FontSize="11.5" Foreground="{StaticResource SecondaryTextBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Navigation Items (Dark Orange Selected Highlight) -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <RadioButton Content="Dashboard"
+                                         Tag="{StaticResource IconDashboard}"
+                                         IsChecked="{Binding IsDashboardSelected}"
+                                         Style="{StaticResource SidebarNavButtonStyle}" />
+                            <RadioButton Content="My Cloud Drives"
+                                         Tag="{StaticResource IconCloudDrive}"
+                                         IsChecked="{Binding IsDrivesSelected}"
+                                         Style="{StaticResource SidebarNavButtonStyle}" />
+                            <RadioButton Content="Add Account"
+                                         Tag="{StaticResource IconAddAccount}"
+                                         IsChecked="{Binding IsAddAccountSelected}"
+                                         Style="{StaticResource SidebarNavButtonStyle}" />
+                            <RadioButton Content="File Manager"
+                                         Tag="{StaticResource IconFolder}"
+                                         IsChecked="{Binding IsFileManagerSelected}"
+                                         Style="{StaticResource SidebarNavButtonStyle}" />
+                            <RadioButton Content="Transfer Manager"
+                                         Tag="{StaticResource IconTransfers}"
+                                         IsChecked="{Binding IsTransfersSelected}"
+                                         Style="{StaticResource SidebarNavButtonStyle}" />
+                            <RadioButton Content="Backup and Restore"
+                                         Tag="{StaticResource IconBackup}"
+                                         IsChecked="{Binding IsBackupSelected}"
+                                         Style="{StaticResource SidebarNavButtonStyle}" />
+                            <RadioButton Content="Storage Analytics"
+                                         Tag="{StaticResource IconAnalytics}"
+                                         IsChecked="{Binding IsAnalyticsSelected}"
+                                         Style="{StaticResource SidebarNavButtonStyle}" />
+                            <RadioButton Content="Cache Management"
+                                         Tag="{StaticResource IconCache}"
+                                         IsChecked="{Binding IsCacheSelected}"
+                                         Style="{StaticResource SidebarNavButtonStyle}" />
+                            <RadioButton Content="Activity and Logs"
+                                         Tag="{StaticResource IconLogs}"
+                                         IsChecked="{Binding IsLogsSelected}"
+                                         Style="{StaticResource SidebarNavButtonStyle}" />
+                            <RadioButton Content="Settings"
+                                         Tag="{StaticResource IconSettings}"
+                                         IsChecked="{Binding IsSettingsSelected}"
+                                         Style="{StaticResource SidebarNavButtonStyle}" />
+                            <RadioButton Content="About and Updates"
+                                         Tag="{StaticResource IconInfo}"
+                                         IsChecked="{Binding IsAboutSelected}"
+                                         Style="{StaticResource SidebarNavButtonStyle}" />
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Live Sidebar Footer Status Card -->
+                    <Border Grid.Row="2" Style="{StaticResource WarmCardBorderStyle}" Padding="12,10" Margin="0,12,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{Binding FooterMountedSummary}" FontWeight="Bold" FontSize="12.5" Foreground="{StaticResource PrimaryOrangeBrush}" />
+                            <TextBlock Text="{Binding FooterSpeedSummary}" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Active Content Host -->
+            <Border Grid.Column="1" Background="#FAFAFA">
+                <ContentControl Content="{Binding CurrentViewModel}" />
+            </Border>
+        </Grid>
+
+        <!-- First-Launch One-Click Dependency Setup Wizard Modal -->
+        <Grid Background="#78111827"
+              Visibility="{Binding SetupWizard.IsWizardOpen, Converter={StaticResource BoolToVis}}">
+            <Border Style="{StaticResource CardBorderStyle}"
+                    Width="560"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    Padding="26">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                        <Image Source="/Assets/LocalDrive.png" Width="42" Height="42" Margin="0,0,14,0" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="LocalDrive Environment Setup" FontSize="19" FontWeight="Bold" />
+                            <TextBlock Text="Verifying official Rclone cloud engine and WinFsp virtual filesystem driver."
+                                       FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Border Style="{StaticResource WarmCardBorderStyle}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock FontSize="13">
+                                <Run Text="• Windows Architecture: " FontWeight="SemiBold" />
+                                <Run Text="{Binding SetupWizard.Status.OsArchitecture, Mode=OneWay, FallbackValue=X64}" />
+                            </TextBlock>
+                            <TextBlock FontSize="13" Margin="0,4,0,0">
+                                <Run Text="• Rclone Cloud Engine: " FontWeight="SemiBold" />
+                                <Run Text="{Binding SetupWizard.Status.RcloneVersion, Mode=OneWay, TargetNullValue=Missing — Ready to Download}" />
+                            </TextBlock>
+                            <TextBlock FontSize="13" Margin="0,4,0,0">
+                                <Run Text="• WinFsp Filesystem Driver: " FontWeight="SemiBold" />
+                                <Run Text="{Binding SetupWizard.Status.WinFspVersion, Mode=OneWay, TargetNullValue=Missing — Ready to Install}" />
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{Binding SetupWizard.StageTitle}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <TextBlock Text="{Binding SetupWizard.DetailMessage}" FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                    <ProgressBar Value="{Binding SetupWizard.ProgressPercent, Mode=OneWay}" Maximum="100" Height="8" Margin="0,0,0,12" />
+
+                    <Border Background="{StaticResource ErrorBgBrush}" BorderBrush="{StaticResource ErrorBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,12"
+                            Visibility="{Binding SetupWizard.ErrorMessage, Converter={StaticResource StrNotEmptyToVis}}">
+                        <TextBlock Text="{Binding SetupWizard.ErrorMessage}" Foreground="{StaticResource ErrorBrush}" FontSize="12.5" TextWrapping="Wrap" />
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Skip for Now"
+                                Command="{Binding SetupWizard.DismissWizardCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Margin="0,0,8,0" />
+                        <Button Content="Re-Check"
+                                Command="{Binding SetupWizard.RefreshStatusCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Margin="0,0,8,0" />
+                        <Button Content="Install &amp; Verify Dependencies"
+                                Command="{Binding SetupWizard.InstallMissingCommand}"
+                                Visibility="{Binding SetupWizard.NeedsInstallation, Converter={StaticResource BoolToVis}}"
+                                Style="{StaticResource PrimaryButtonStyle}" />
+                        <Button Content="Continue to Cloud Account Wizard →"
+                                Command="{Binding SetupWizard.FinishAndOpenAccountWizardCommand}"
+                                Visibility="{Binding SetupWizard.IsAllReady, Converter={StaticResource BoolToVis}}"
+                                Style="{StaticResource PrimaryButtonStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Modern Modal Confirmation & Input Dialog Overlay -->
+        <Grid Background="#78111827"
+              Visibility="{Binding Dialogs.IsOpen, Converter={StaticResource BoolToVis}}">
+            <Border Style="{StaticResource CardBorderStyle}"
+                    Width="480"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    Padding="24">
+                <StackPanel>
+                    <TextBlock Text="{Binding Dialogs.Title}" FontSize="18" FontWeight="Bold" Margin="0,0,0,10" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Dialogs.Message}" FontSize="13.5" Foreground="{StaticResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,0,0,16" />
+
+                    <TextBox Text="{Binding Dialogs.InputText, UpdateSourceTrigger=PropertyChanged}"
+                             Visibility="{Binding Dialogs.IsTextInputMode, Converter={StaticResource BoolToVis}}"
+                             Margin="0,0,0,16" />
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="{Binding Dialogs.CancelButtonText}"
+                                Command="{Binding Dialogs.CancelCommand}"
+                                Visibility="{Binding Dialogs.ShowCancelButton, Converter={StaticResource BoolToVis}}"
+                                IsCancel="True"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Margin="0,0,10,0" />
+                        <Button Content="{Binding Dialogs.ConfirmButtonText}"
+                                Command="{Binding Dialogs.ConfirmCommand}"
+                                IsDefault="True"
+                                Style="{StaticResource PrimaryButtonStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Toast Notifications Overlay (Bottom-Right) -->
+        <ItemsControl ItemsSource="{Binding Toasts.ActiveToasts}"
+                      HorizontalAlignment="Right"
+                      VerticalAlignment="Bottom"
+                      Margin="0,0,22,22"
+                      Width="370"
+                      IsHitTestVisible="True">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Background="{StaticResource MainBgBrush}"
+                            BorderBrush="{StaticResource OrangeBorderTintBrush}"
+                            BorderThickness="1.5"
+                            CornerRadius="10"
+                            Padding="14,11"
+                            Margin="0,8,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="{StaticResource PrimaryOrangeBrush}" FontSize="13" />
+                                <TextBlock Text="{Binding Message}" FontSize="12.5" Foreground="{StaticResource PrimaryTextBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Content="✕"
+                                    Command="{Binding DataContext.DismissToastCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    CommandParameter="{Binding}"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Foreground="{StaticResource SecondaryTextBrush}"
+                                    Cursor="Hand"
+                                    Padding="6,0"
+                                    VerticalAlignment="Top" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Grid>
+</Window>

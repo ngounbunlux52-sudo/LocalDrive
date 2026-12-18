@@ -1,0 +1,51 @@
+name: CI Build & Test
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Windows x64 Build & Test Suite
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install Rclone & WinFsp for Integration Tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path ".tools\rclone" | Out-Null
+          Invoke-WebRequest -Uri "https://downloads.rclone.org/rclone-current-windows-amd64.zip" -OutFile ".tools\rclone.zip"
+          Expand-Archive -Path ".tools\rclone.zip" -DestinationPath ".tools\rclone_extract" -Force
+          $exe = Get-ChildItem ".tools\rclone_extract" -Recurse -Filter "rclone.exe" | Select-Object -First 1
+          Copy-Item $exe.FullName ".tools\rclone\rclone.exe" -Force
+          choco install winfsp -y --no-progress
+
+      - name: Run Automated Unit, Security & WinFsp Integration Tests
+        shell: pwsh
+        run: .\scripts\test.ps1
+
+      - name: Build & Publish Self-Contained Windows x64 Application
+        shell: pwsh
+        run: .\scripts\build.ps1 -Configuration Release -SelfContained $true
+
+      - name: Upload Published Portable Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LocalDrive-Windows-x64-CI
+          path: artifacts/publish/win-x64/
+          retention-days: 7

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>LocalDrive.Core</RootNamespace>
+    <AssemblyName>LocalDrive.Core</AssemblyName>
+  </PropertyGroup>
+</Project>

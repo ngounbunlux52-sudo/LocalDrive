@@ -1,0 +1,20 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <Version>1.0.5</Version>
+    <AssemblyVersion>1.0.5.0</AssemblyVersion>
+    <FileVersion>1.0.5.0</FileVersion>
+    <Authors>NGOUNG BUNLUX</Authors>
+    <Company>LocalDrive</Company>
+    <Product>LocalDrive Cloud Virtual Drive</Product>
+    <Copyright>Copyright (c) 2026 NGOUNG BUNLUX and LocalDrive Contributors</Copyright>
+    <RepositoryUrl>https://github.com/ngounbunlux52-sudo/LocalDrive</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/ngounbunlux52-sudo/LocalDrive</PackageProjectUrl>
+  </PropertyGroup>
+</Project>
